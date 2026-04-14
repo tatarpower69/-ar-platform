@@ -1,0 +1,11 @@
+groups:
+  - name: CRITICAL_PROJECT_ALERTS
+    rules:
+      - alert: Manual_Trigger_Success
+        expr: up == 1
+        for: 1s
+        labels:
+          severity: critical
+        annotations:
+          summary: "PROJECT ALERT FIRING"
+          description: "Alert activated successfully."

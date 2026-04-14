@@ -1,0 +1,17 @@
+groups:
+  - name: CAR_DEMO_ALERTS
+    rules:
+      - alert: Manual_Incident_Triggered
+        expr: http_request_total > 1
+        for: 5s
+        labels:
+          severity: critical
+        annotations:
+          summary: "PROJECT DEMO: ALERT IS FIRING"
+          description: "This alert is triggered because total requests > 1. Use this for your Step 4 screenshot."
+
+      - alert: Backend_Down
+        expr: up == 0
+        for: 5s
+        labels:
+          severity: warning

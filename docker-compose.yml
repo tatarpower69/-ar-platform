@@ -1,0 +1,84 @@
+services:
+  db:
+    image: mongo:6.0
+    networks:
+      - app-network
+    environment:
+      - MONGO_INITDB_DATABASE=car_db
+    deploy:
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 256M
+
+  backend:
+    image: car-backend:latest
+    build: ./backend
+    ports:
+      - "3050:3050"
+    networks:
+      - app-network
+    environment:
+      - PORT=3050
+      - MONGO_URI=mongodb://db:27017/car_db
+      - JWT_SECRET=your_jwt_secret_here
+      - UPDATE_RESTART=2026-04-14T02:02
+    depends_on:
+      - db
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+      restart_policy:
+        condition: on-failure
+
+  frontend:
+    image: car-frontend:latest
+    build: ./frontend
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+    environment:
+      - UPDATE_RESTART=2026-04-14T03:15 # Форсируем рестарт фронтенда
+    deploy:
+
+      replicas: 1
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 128M
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - app-network
+    environment:
+      - UPDATE_RESTART=2026-04-14T03:15
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/my_new_alerts.yml:/etc/prometheus/my_new_alerts.yml
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3001:3000"
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+networks:
+  app-network:
+    driver: overlay
+    attachable: true
